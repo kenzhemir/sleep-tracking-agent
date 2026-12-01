@@ -9,7 +9,6 @@ import {
 import { PiHarness, skills } from "agents/harness/pi";
 import { Lifecycle } from "agents/lifecycle";
 import { createAI } from "agents/models/pi-ai";
-import { routeAgentRequest } from "agents/routing";
 import { DurableObject } from "cloudflare:workers";
 import { sleepTracking } from "./sleep-tracking-skill";
 import { routeTelegramWebhooksRequest } from "./telegram-routes";
@@ -93,7 +92,6 @@ export default {
 	): Promise<Response> {
 		return (
 			(await routeTelegramWebhooksRequest(request, env, ctx)) ??
-				(await routeAgentRequest(request, env)) ??
 				new Response("Not found", { status: 404 })
 		);
 	},
