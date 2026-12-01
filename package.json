@@ -1,0 +1,26 @@
+{
+	"name": "my-agent",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest",
+		"cf-typegen": "wrangler types"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.10.1",
+		"typescript": "5",
+		"vitest": "5.1.2",
+		"wrangler": "^4"
+	},
+	"dependencies": {
+		"@cloudflare/computer": "^0.11.4",
+		"@earendil-works/chord": "^1.6.1",
+		"@earendil-works/pi-ai": "^1.6.1",
+		"@earendil-works/pi-durable": "^1.6.1",
+		"@earendil-works/pi-schema": "^1.6.1",
+		"agents": "^0.34.1"
+	}
+}
