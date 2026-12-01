@@ -105,7 +105,7 @@ export class Assistant extends DurableObject<Env> {
 			return;
 		}
 		await this.harness.prompt(
-			`Message from Telegram chat ${chatId}: [${message}]. From: ${from}. If you wish to respond, please use the sendMessageToTelegram tool. Not all messages require a response, so if you don't have anything to say, you can ignore this message.`,
+			`Message from Telegram chat ${chatId}: [${message}]. From: ${from}. If you wish to respond, please use the sendMessageToTelegram tool, users will not see your response unless you use the tool.`,
 		);
 	}
 
