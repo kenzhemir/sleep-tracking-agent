@@ -1,5 +1,5 @@
 {
-	"name": "my-agent",
+	"name": "sleep-tracking-agent",
 	"version": "0.0.0",
 	"private": true,
 	"scripts": {
@@ -16,11 +16,11 @@
 		"wrangler": "^4"
 	},
 	"dependencies": {
-		"@cloudflare/computer": "^0.11.4",
-		"@earendil-works/chord": "^1.6.1",
-		"@earendil-works/pi-ai": "^1.6.1",
-		"@earendil-works/pi-durable": "^1.6.1",
-		"@earendil-works/pi-schema": "^1.6.1",
-		"agents": "^0.34.1"
+		"@cloudflare/computer": "0.11.4",
+		"@earendil-works/chord": "1.6.1",
+		"@earendil-works/pi-ai": "1.6.1",
+		"@earendil-works/pi-durable": "1.6.1",
+		"@earendil-works/pi-schema": "1.6.1",
+		"agents": "0.34.1"
 	}
 }

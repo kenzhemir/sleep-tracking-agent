@@ -12,3 +12,9 @@
 12. _"It doesn't work, see `$metadata.error: The RPC receiver does not implement the method "harness"`."_
 13. how do i declare a tool for "sendmessagetotelegram" function
 14. sometimes i receive duplicate messages from the bot, why is that?
+15. write a sample sleep tracker skill for an agent that would store the sleeping log into sleeplog.csv file
+
+### Review & Hardening (Coding Assistant)
+
+15. Cross check this repository against these requirements for senior SWE application in Cloudflare (...)
+16. Can you address all of the issues you've found?

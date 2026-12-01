@@ -1,7 +1,15 @@
-interface TelegramUpdate {
+import { parseAllowedChatIds, timingSafeEqual } from "./security";
+
+export interface TelegramUpdate {
+	update_id?: number;
 	message?: {
 		text?: string;
-		from?: { id: number; is_bot: boolean };
+		from?: {
+			id: number;
+			is_bot: boolean;
+			first_name?: string;
+			username?: string;
+		};
 		chat: { id: number };
 	};
 }
@@ -11,35 +19,58 @@ export async function routeTelegramWebhooksRequest(
 	env: Env,
 	ctx: ExecutionContext,
 ): Promise<Response | undefined> {
-	let url = new URL(request.url);
+	const url = new URL(request.url);
 	if (url.pathname !== "/webhooks/telegram") {
-		return Promise.resolve(undefined);
+		return undefined;
 	}
 
-	let headers = new Headers(request.headers);
-	let tgSecret = headers.get("X-Telegram-Bot-Api-Secret-Token");
-	if (!tgSecret || tgSecret !== env.TG_SECRET) {
-		return Promise.resolve(new Response("Not found", { status: 404 }));
+	if (request.method !== "POST") {
+		return new Response("Method Not Allowed", {
+			status: 405,
+			headers: { Allow: "POST" },
+		});
 	}
 
-	const update = await request.json<TelegramUpdate>();
+	const tgSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
+	if (
+		!tgSecret ||
+		!env.TG_SECRET ||
+		!timingSafeEqual(tgSecret, env.TG_SECRET)
+	) {
+		return new Response("Not found", { status: 404 });
+	}
 
-	if (update.message && update.message.from && !update.message.from.is_bot) {
-		const chatId = update.message.chat.id;
-		const allowedChats = JSON.parse(env.CHAT_IDS || "[]") as number[];
+	let update: TelegramUpdate;
+	try {
+		update = await request.json<TelegramUpdate>();
+	} catch {
+		return new Response("Bad Request", { status: 400 });
+	}
+
+	const message = update.message;
+	const text = message?.text?.trim();
+	if (message && message.from && !message.from.is_bot && text) {
+		const chatId = message.chat.id;
+		const allowedChats = parseAllowedChatIds(env.CHAT_IDS);
 		if (allowedChats.includes(chatId)) {
-			let agentId = env.Assistant.idFromName(
-				String(update.message.chat.id),
-			);
+			const agentId = env.Assistant.idFromName(String(chatId));
 			ctx.waitUntil(
-				env.Assistant.get(agentId).askTelegram(
-					update.message.chat.id,
-					JSON.stringify(update.message.from),
-					update.message.text ?? "",
-				),
+				env.Assistant.get(agentId)
+					.askTelegram(
+						chatId,
+						JSON.stringify(message.from),
+						text,
+						update.update_id,
+					)
+					.catch((err) => {
+						console.error(
+							`Failed to process Telegram update ${update.update_id ?? "unknown"} for chat ${chatId}:`,
+							err,
+						);
+					}),
 			);
 		}
 	}
 
-	return Promise.resolve(new Response("OK", { status: 200 }));
+	return new Response("OK", { status: 200 });
 }
